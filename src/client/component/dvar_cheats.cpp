@@ -1,4 +1,5 @@
 #include <std_include.hpp>
+#include "owner_cheats.hpp"
 #include "loader/component_loader.hpp"
 
 #include "console/console.hpp"
@@ -68,7 +69,7 @@ namespace dvar_cheats
 				return false;
 			}
 
-			if ((dvar->flags & game::DvarFlags::DVAR_FLAG_CHEAT) && (!game::shared::cheats_ok() && *game::isCheatOverride))
+			if ((dvar->flags & game::DvarFlags::DVAR_FLAG_CHEAT) && (!owner_cheats::client_allowed() && !game::shared::cheats_ok() && *game::isCheatOverride))
 			{
 				if (!silent)
 					console::error("%s is cheat protected\n", dvars::dvar_get_name(dvar).data());

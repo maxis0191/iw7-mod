@@ -1,4 +1,5 @@
 #include <std_include.hpp>
+#include "owner_cheats.hpp"
 #include "loader/component_loader.hpp"
 #include "command.hpp"
 
@@ -484,7 +485,7 @@ namespace command
 
 			add_sv("god", [](const int client_num, const params_sv&)
 			{
-				if (!game::shared::cheats_ok(client_num, true))
+				if (!owner_cheats::server_allowed(client_num) && !game::shared::cheats_ok(client_num, true))
 				{
 					return;
 				}
@@ -498,7 +499,7 @@ namespace command
 
 			add_sv("demigod", [](const int client_num, const params_sv&)
 			{
-				if (!game::shared::cheats_ok(client_num, true))
+				if (!owner_cheats::server_allowed(client_num) && !game::shared::cheats_ok(client_num, true))
 				{
 					return;
 				}
@@ -512,7 +513,7 @@ namespace command
 
 			add_sv("notarget", [](const int client_num, const params_sv&)
 			{
-				if (!game::shared::cheats_ok(client_num, true))
+				if (!owner_cheats::server_allowed(client_num) && !game::shared::cheats_ok(client_num, true))
 				{
 					return;
 				}
@@ -526,7 +527,7 @@ namespace command
 
 			add_sv("noclip", [](const int client_num, const params_sv&)
 			{
-				if (!game::shared::cheats_ok(client_num, true))
+				if (!owner_cheats::server_allowed(client_num) && !game::shared::cheats_ok(client_num, true))
 				{
 					return;
 				}
@@ -540,7 +541,7 @@ namespace command
 
 			add_sv("ufo", [](const int client_num, const params_sv&)
 			{
-				if (!game::shared::cheats_ok(client_num, true))
+				if (!owner_cheats::server_allowed(client_num) && !game::shared::cheats_ok(client_num, true))
 				{
 					return;
 				}
@@ -554,7 +555,7 @@ namespace command
 
 			add_sv("give", [](const int client_num, const params_sv& params)
 			{
-				if (!game::shared::cheats_ok(client_num, true))
+				if (!owner_cheats::server_allowed(client_num) && !game::shared::cheats_ok(client_num, true))
 				{
 					return;
 				}
@@ -564,7 +565,7 @@ namespace command
 
 			add_sv("dropweapon", [](const int client_num, const params_sv& params)
 			{
-				if (!game::shared::cheats_ok(client_num, true))
+				if (!owner_cheats::server_allowed(client_num) && !game::shared::cheats_ok(client_num, true))
 				{
 					return;
 				}
@@ -574,7 +575,7 @@ namespace command
 
 			add_sv("take", [](const int client_num, const params_sv& params)
 			{
-				if (!game::shared::cheats_ok(client_num, true))
+				if (!owner_cheats::server_allowed(client_num) && !game::shared::cheats_ok(client_num, true))
 				{
 					return;
 				}
@@ -592,7 +593,7 @@ namespace command
 
 			add_sv("setviewpos", [](const int client_num, const params_sv& params)
 			{
-				if (!game::shared::cheats_ok(client_num, true))
+				if (!owner_cheats::server_allowed(client_num) && !game::shared::cheats_ok(client_num, true))
 				{
 					return;
 				}
@@ -619,7 +620,7 @@ namespace command
 
 			add_sv("setviewang", [](const int client_num, const params_sv& params)
 			{
-				if (!game::shared::cheats_ok(client_num, true))
+				if (!owner_cheats::server_allowed(client_num) && !game::shared::cheats_ok(client_num, true))
 				{
 					return;
 				}

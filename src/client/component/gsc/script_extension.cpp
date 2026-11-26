@@ -1,4 +1,5 @@
 #include <std_include.hpp>
+#include "../cutscene.hpp"
 #include "loader/component_loader.hpp"
 
 #include "game/game.hpp"
@@ -227,6 +228,8 @@ namespace gsc
 			str.replace(start_pos, from.length(), to);
 		}
 	}
+
+	void redirect_code(const char* from,const char* to) { vm_execute_hooks[from]=to; }
 
 	namespace function
 	{

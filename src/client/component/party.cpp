@@ -1,4 +1,5 @@
 #include <std_include.hpp>
+#include "paris_agent_capacity.hpp"
 #include "loader/component_loader.hpp"
 
 #include "party.hpp"
@@ -1410,6 +1411,7 @@ namespace party
 				info.set("bots", utils::string::va("%i", get_bot_count()));
 				info.set("sv_maxclients", utils::string::va("%i", *game::svs_numclients));
 				info.set("protocol", utils::string::va("%i", PROTOCOL));
+				info.set("paris_capacity", paris_agent_capacity::wire_contract(paris_agent_capacity::installed()));
 				info.set("playmode", utils::string::va("%i", game::Com_GameMode_GetActiveGameMode()));
 				info.set("sv_running", utils::string::va("%i", get_dvar_bool("sv_running") && !game::Com_FrontEndScene_IsActive()));
 				info.set("dedicated", utils::string::va("%i", get_dvar_bool("dedicated")));
@@ -1559,7 +1561,14 @@ namespace party
 					return;
 				}
 
-				const auto gamename = info.get("gamename");
+				if (!paris_agent_capacity::compatible_peer(info.get("paris_capacity")))
+                {
+                    info_response_error(paris_agent_capacity::installed() ?
+                        "This client is in Paris 48 mode. Restart normally to join this server." :
+                        "This server requires the Paris 48-zombie client. Restart with the Paris 48 launcher.");
+                    return;
+                }
+                const auto gamename = info.get("gamename");
 				if (gamename != "IW7"s)
 				{
 					info_response_error("Connection failed: Invalid gamename.");

@@ -1,4 +1,6 @@
 #include <std_include.hpp>
+#include "paris_agent_capacity.hpp"
+#include "owner_cheats.hpp"
 #include "loader/component_loader.hpp"
 #include "auth.hpp"
 
@@ -209,6 +211,7 @@ namespace auth
 
 			utils::info_string info_string{ std::string{params[2]} };
 
+			info_string.set("paris_capacity", paris_agent_capacity::wire_contract(paris_agent_capacity::installed()));
 			game::dvar_t* password = game::Dvar_FindVar("password");
 			info_string.set("password", password && password->current.string && password->current.string[0] != '\0' ? 
 				password->current.string : "0");
@@ -256,12 +259,20 @@ namespace auth
 			const auto steam_id = info_string.get("xuid");
 			const auto challenge = info_string.get("challenge");
 
-			if (steam_id.empty() || challenge.empty())
+			if (!paris_agent_capacity::compatible_peer(info_string.get("paris_capacity")))
+            {
+                network::send(*from,"error",paris_agent_capacity::installed() ?
+                    "This server requires the Paris 48-zombie client update." :
+                    "This server uses the standard client layout. Restart your client normally.",'\n');
+                return;
+            }
+            if (steam_id.empty() || challenge.empty())
 			{
 				network::send(*from, "error", "Invalid connect data!", '\n');
 				return;
 			}
 
+			owner_cheats::invalidate(from);
 			game::SV_ClientMP_DirectConnect(from);
 		}
 
