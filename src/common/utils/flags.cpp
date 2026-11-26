@@ -1,6 +1,7 @@
 #include "flags.hpp"
 #include "string.hpp"
 #include "nt.hpp"
+#include "../../client/component/voice_relay.hpp"
 
 #include <shellapi.h>
 
@@ -25,6 +26,7 @@ namespace utils::flags
 				}
 			}
 
+			voice_relay::apply_player_defaults(nt::library{}.get_name(), num_args, flags);
 			LocalFree(argv);
 		}
 	}

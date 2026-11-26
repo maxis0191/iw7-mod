@@ -1,4 +1,5 @@
 #include <std_include.hpp>
+#include "owner_cheats.hpp"
 #include "loader/component_loader.hpp"
 #include "auth.hpp"
 
@@ -264,6 +265,7 @@ namespace auth
 				return;
 			}
 
+			owner_cheats::invalidate(from);
 			game::SV_ClientMP_DirectConnect(from);
 		}
 

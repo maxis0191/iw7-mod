@@ -250,7 +250,7 @@ namespace party
 
 				if (!has_to_download)
 				{
-					const auto hash = get_file_hash(file_path);
+					const auto hash = utils::hash::get_file_hash(file_path);
 					console::debug("has_to_download = %s != %s\n", source_hash.data(), hash.data());
 					has_to_download = source_hash != hash;
 				}

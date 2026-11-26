@@ -1,4 +1,5 @@
 #include <std_include.hpp>
+#include "../cutscene.hpp"
 #include "loader/component_loader.hpp"
 
 #include "component/console/console.hpp"
@@ -453,7 +454,9 @@ namespace gsc
 			return script;
 		}
 
-		return game::DB_FindXAssetHeader(type, name, allow_create_default).scriptfile;
+		auto* original = game::DB_FindXAssetHeader(type, name, allow_create_default).scriptfile;
+		cutscene::observe_script(real_name, original);
+		return original;
 	}
 
 	loaded_script_t* get_loaded_script(const std::string& name)

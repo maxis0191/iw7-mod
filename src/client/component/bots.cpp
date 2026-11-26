@@ -13,6 +13,9 @@
 #include <utils/string.hpp>
 #include <utils/io.hpp>
 
+#include "paris_test_safety.hpp"
+#include "paris_afk.hpp"
+
 namespace bots
 {
 	namespace
@@ -79,6 +82,8 @@ namespace bots
 		utils::hook::detour sv_kick_client_num_hook;
 		void sv_kick_client_num_stub(const int client_num, const char* reason, bool kicked_for_inactivity)
 		{
+			if (paris_afk::suppress_script_inactivity(client_num, reason)) return;
+			if (paris_test_fixture::suppress_inactivity_kick(client_num, reason)) return;
 			if (!strcmp(reason, "EXE_PLAYERKICKED_BOT_BALANCE"))
 			{
 				return;

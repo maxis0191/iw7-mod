@@ -1,4 +1,5 @@
 #include <std_include.hpp>
+#include "cutscene.hpp"
 #include "loader/component_loader.hpp"
 
 #include "game/game.hpp"
@@ -41,6 +42,7 @@ namespace input
 
 		void cl_key_event_stub(const int local_client_num, const int key, const int down)
 		{
+			if (local_client_num == 0 && cutscene::key_event(key, down != 0)) return;
 			if (!game_console::console_key_event(local_client_num, key, down))
 			{
 				return;
