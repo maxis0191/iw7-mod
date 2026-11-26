@@ -102,7 +102,7 @@ namespace dedicated
 
 		void send_heartbeat()
 		{
-			if (sv_lanOnly->current.enabled)
+			if (sv_lanOnly->current.enabled || utils::flags::has_flag("paris-server-test") || utils::flags::has_flag("paris-isolated-lab"))
 			{
 				return;
 			}

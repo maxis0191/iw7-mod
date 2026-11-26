@@ -1,4 +1,5 @@
 #include <std_include.hpp>
+#include "../paris_debugger.hpp"
 #include "../frame_capture.hpp"
 
 #include "loader/component_loader.hpp"
@@ -435,6 +436,7 @@ namespace gui
 				WaitForSingleObject(mutex, INFINITE);
 				draw_gui(swap_chain);
 				frame_capture::on_present(swap_chain);
+				paris_debugger::render_frame(swap_chain);
 				ReleaseMutex(mutex);
 			}
 

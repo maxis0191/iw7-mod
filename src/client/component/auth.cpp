@@ -1,4 +1,6 @@
 #include <std_include.hpp>
+#include "paris_agent_capacity.hpp"
+#include "agent_capacity.hpp"
 #include "loader/component_loader.hpp"
 #include "auth.hpp"
 
@@ -16,6 +18,7 @@
 #include <utils/info_string.hpp>
 #include <utils/cryptography.hpp>
 #include <utils/properties.hpp>
+#include <utils/flags.hpp>
 #include <utils/io.hpp>
 
 namespace auth
@@ -29,7 +32,8 @@ namespace auth
 				// other player stuff starts at 2, not 1
 				for (auto i = 1; i <= 8; ++i)
 				{
-					const auto mutex = CreateMutexA(nullptr, FALSE, utils::string::va("iw7-mod-player-%d", i));
+					const auto mutex_name = utils::flags::has_flag("paris-isolated-lab") ? utils::string::va("iw7-paris-lab-player-%llx-%d", static_cast<unsigned long long>(std::hash<std::string>{}(utils::properties::get_appdata_path().generic_string())), i) : utils::string::va("iw7-mod-player-%d", i);
+					const auto mutex = CreateMutexA(nullptr, FALSE, mutex_name);
 					if (!mutex)
 					{
 						break;
@@ -100,6 +104,7 @@ namespace auth
 		{
 			std::string raw_entropy;
 			raw_entropy.append(get_player_suffix());
+			if (utils::flags::has_flag("paris-isolated-lab")) raw_entropy.append(utils::properties::get_appdata_path().generic_string());
 			raw_entropy.append(utils::smbios::get_uuid());
 			raw_entropy.append(get_hw_profile_guid());
 			raw_entropy.append(get_protected_data());
@@ -211,6 +216,8 @@ namespace auth
 
 			utils::info_string info_string{ std::string{params[2]} };
 
+			info_string.set("agentcap", agent_capacity::wire_contract());
+			info_string.set("paris_capacity", paris_agent_capacity::wire_contract(paris_agent_capacity::installed()));
 			game::dvar_t* password = game::Dvar_FindVar("password");
 			info_string.set("password", password && password->current.string && password->current.string[0] != '\0' ? 
 				password->current.string : "0");
@@ -258,7 +265,21 @@ namespace auth
 			const auto steam_id = info_string.get("xuid");
 			const auto challenge = info_string.get("challenge");
 
-			if (steam_id.empty() || challenge.empty())
+			if (!agent_capacity::compatible_peer(info_string.get("agentcap")))
+            {
+                network::send(*from,"error",agent_capacity::installed() ?
+                    "This server holds more zombies than your client can show. Update to the capacity client to join." :
+                    "Your client runs in high zombie capacity mode; this server uses the standard layout. Restart normally.",'\n');
+                return;
+            }
+            if (!paris_agent_capacity::compatible_peer(info_string.get("paris_capacity")))
+            {
+                network::send(*from,"error",paris_agent_capacity::installed() ?
+                    "This server requires the Paris 48-zombie client update." :
+                    "This server uses the standard client layout. Restart your client normally.",'\n');
+                return;
+            }
+            if (steam_id.empty() || challenge.empty())
 			{
 				network::send(*from, "error", "Invalid connect data!", '\n');
 				return;

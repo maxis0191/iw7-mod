@@ -1,5 +1,6 @@
 #pragma once
 #include "game/game.hpp"
+#include "component/script_var_layout.hpp"
 #include "variable_value.hpp"
 #include "vector.hpp"
 
@@ -49,8 +50,8 @@ namespace scripting
 		{
 			if (value.type == game::VAR_POINTER)
 			{
-				const auto type = game::scr_VarGlob->objectVariableValue[value.u.uintValue].w.type;
-				return var_typename[type];
+				const auto* object = script_var_layout::object<game::ObjectVariableValue>(value.u.uintValue);
+				return object && object->w.type < var_typename.size() ? var_typename[object->w.type] : "<invalid>";
 			}
 			else
 			{

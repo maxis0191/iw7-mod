@@ -1,4 +1,5 @@
 #include <std_include.hpp>
+#include "component/script_var_layout.hpp"
 #include "script_value.hpp"
 #include "entity.hpp"
 #include "array.hpp"
@@ -226,9 +227,9 @@ namespace scripting
 		}
 
 		const auto id = this->get_raw().u.uintValue;
-		const auto type = game::scr_VarGlob->objectVariableValue[id].w.type;
+		const auto* object = script_var_layout::object<game::ObjectVariableValue>(id);
 
-		return type == game::VAR_ARRAY;
+		return object && object->w.type == game::VAR_ARRAY;
 	}
 
 	template <>
@@ -250,9 +251,9 @@ namespace scripting
 		}
 
 		const auto id = this->get_raw().u.uintValue;
-		const auto type = game::scr_VarGlob->objectVariableValue[id].w.type;
+		const auto* object = script_var_layout::object<game::ObjectVariableValue>(id);
 
-		return type == game::VAR_OBJECT;
+		return object && object->w.type == game::VAR_OBJECT;
 	}
 
 	/***************************************************************

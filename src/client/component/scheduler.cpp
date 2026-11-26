@@ -1,6 +1,11 @@
 #include <std_include.hpp>
+#define IW7_PARIS_CAPACITY_CHECKPOINT_DRAFT 1
+#include "paris_debugger.hpp"
 #include "loader/component_loader.hpp"
 #include "scheduler.hpp"
+#ifdef IW7_PARIS_CAPACITY_CHECKPOINT_DRAFT
+#include "paris_capacity_watch.hpp"
+#endif
 
 #include "game/game.hpp"
 
@@ -101,8 +106,12 @@ namespace scheduler
 
 		void server_frame_stub()
 		{
+			paris_debugger::scope paris_server_scope(1);
 			utils::hook::invoke<void>(0x140B15E20);
 			execute(pipeline::server);
+#ifdef IW7_PARIS_CAPACITY_CHECKPOINT_DRAFT
+		paris_capacity_watch::checkpoint(1);
+#endif
 		}
 
 		void* main_frame_stub()
@@ -110,8 +119,12 @@ namespace scheduler
 			const auto _0 = gsl::finally([]()
 			{
 				execute(pipeline::main);
+#ifdef IW7_PARIS_CAPACITY_CHECKPOINT_DRAFT
+				paris_capacity_watch::checkpoint(2);
+#endif
 			});
 
+			paris_debugger::scope paris_main_scope(2);
 			return utils::hook::invoke<void*>(0x140B8E2D0);
 		}
 

@@ -8,6 +8,8 @@
 #include <utils/string.hpp>
 #include <utils/io.hpp>
 
+#include "component/paris_log_stream.hpp"
+
 namespace game
 {
 	uint64_t base_address;
@@ -247,12 +249,17 @@ namespace game
 		const auto file = dvars::g_log->current.string;
 		const auto time = *game::gameTime / 1000;
 
-		utils::io::write_file(file, utils::string::va("%3i:%i%i %s",
+		const std::string line = utils::string::va("%3i:%i%i %s",
 			time / 60,
 			time % 60 / 10,
 			time % 60 % 10,
 			va_buffer
-		), true);
+		);
+
+		if (!paris_log_stream::instance().append(file, line))
+		{
+			utils::io::write_file(file, line, true);
+		}
 	}
 
 	void Key_Bindlist_f()

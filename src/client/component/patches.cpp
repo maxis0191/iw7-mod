@@ -1,4 +1,5 @@
 #include <std_include.hpp>
+#include "paris_incident.hpp"
 #include "loader/component_loader.hpp"
 
 #include "game/game.hpp"
@@ -302,6 +303,7 @@ namespace patches
 			if (retAddr == (void*)0x140C59438)
 			{
 				__int64 reliable_acknowledge = msg_readlong_hook.invoke<__int64>(msg);
+				paris_incident::reliable_ack(reliable_acknowledge);
 
 				if (high_byte(static_cast<std::uint64_t>(reliable_acknowledge)) > 0x7F)
 				{
@@ -563,6 +565,7 @@ namespace patches
 		utils::hook::detour sv_drop_client_hook;
 		void sv_drop_client_stub(game::client_t* client, const char* reason, bool tellThem)
 		{
+			paris_incident::client_drop(client, reason, tellThem);
 			sv_drop_client_hook.invoke(client, reason, tellThem);
 			if (game::Com_FrontEnd_IsInFrontEnd()) return;
 			auto clientNum = get_client_num_from_ptr(client);

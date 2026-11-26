@@ -5,6 +5,7 @@
 
 #include "game.hpp"
 #include "dvars.hpp"
+#include "component/dvar_metadata.hpp"
 
 namespace dvars
 {
@@ -168,39 +169,20 @@ namespace dvars
 		}
 	}
 
-	std::unordered_map<const game::dvar_t*, std::string> dvar_names;
-
 	std::string dvar_get_name(const game::dvar_t* dvar)
 	{
-		auto offset = dvar_names.find(dvar);
-		if (offset != dvar_names.end())
-		{
-			return offset->second;
-		}
-
-		return "";
+		return iw7::metadata::process_cache<const game::dvar_t*>().name(dvar);
 	}
-
 	void dvar_set_name(const game::dvar_t* dvar, const std::string& name)
 	{
-		dvar_names[dvar] = name;
+		iw7::metadata::process_cache<const game::dvar_t*>().name(dvar, name);
 	}
-
-	std::unordered_map<const game::dvar_t*, std::string> dvar_descriptions;
-
 	std::string dvar_get_description(const game::dvar_t* dvar)
 	{
-		auto offset = dvar_descriptions.find(dvar);
-		if (offset != dvar_descriptions.end())
-		{
-			return offset->second;
-		}
-
-		return "";
+		return iw7::metadata::process_cache<const game::dvar_t*>().description(dvar);
 	}
-
 	void dvar_set_description(const game::dvar_t* dvar, const std::string& description)
 	{
-		dvar_descriptions[dvar] = description;
+		iw7::metadata::process_cache<const game::dvar_t*>().description(dvar, description);
 	}
 }

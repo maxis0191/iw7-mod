@@ -8,6 +8,7 @@
 
 #include <utils/hook.hpp>
 #include <utils/string.hpp>
+#include <utils/flags.hpp>
 
 #define PRECOMPUTED_INTEGRITY_CHECKS
 #define PRECOMPUTED_BREAKPOINTS
@@ -317,6 +318,9 @@ namespace arxan
 		void hide_being_debugged()
 		{
 			auto* const peb = PPEB(__readgsqword(0x60));
+			// Keep Windows PageHeap headers and flags intact for a private PageHeap diagnostic.
+			if (utils::flags::has_flag("paris-pageheap") && utils::flags::has_flag("paris-isolated-lab") &&
+				(*reinterpret_cast<PDWORD>(LPSTR(peb) + 0xBC) & 0x02000000)) return;
 			peb->BeingDebugged = false;
 			*reinterpret_cast<PDWORD>(LPSTR(peb) + 0xBC) &= ~0x70; // NtGlobalFlag
 

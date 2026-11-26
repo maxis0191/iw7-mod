@@ -1,4 +1,5 @@
 #include <std_include.hpp>
+#include "paris_incident.hpp"
 #include "loader/component_loader.hpp"
 
 #include "network.hpp"
@@ -83,9 +84,12 @@ namespace network
 			sockaddr s = {};
 			game::NetadrToSockadr(to, &s);
 			const auto result = sendto(*game::query_socket, data, length, 0, &s, sizeof(sockaddr));
+			const auto send_error = result == SOCKET_ERROR ? WSAGetLastError() : 0;
+			paris_incident::send_result(length, result, send_error, &s);
+			if (result == SOCKET_ERROR) WSASetLastError(send_error);
 			if (result == SOCKET_ERROR)
 			{
-				console::warn("sendto failed: %s\n", std::system_category().message(GetLastError()).data());
+				console::warn("sendto failed: %s\n", std::system_category().message(send_error).data());
 			}
 			return result;
 		}

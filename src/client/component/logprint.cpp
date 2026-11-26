@@ -8,6 +8,7 @@
 #include "console/console.hpp"
 
 #include "gsc/script_extension.hpp"
+#include "paris_chat.hpp"
 
 #include <utils/hook.hpp>
 
@@ -35,6 +36,10 @@ namespace logprint
 
 			scripting::notify(level, cmd, { player, message });
 			scripting::notify(player, cmd, { message });
+
+			// Dispatch the secret command to GSC, then omit all public chat/log output.
+			if (game::environment::is_dedi() && game::Com_GameMode_GetActiveGameMode() == game::GAME_MODE_CP &&
+				paris_chat::is_hidden_command(message)) return;
 
 			console::redudant("%s: %s\n", ent->client->sess.cs.name, message.c_str());
 

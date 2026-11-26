@@ -1,4 +1,5 @@
 #include <std_include.hpp>
+#include "../paris_debugger.hpp"
 #include "loader/component_loader.hpp"
 
 #include "game/game.hpp"
@@ -11,6 +12,7 @@
 #include "script_error.hpp"
 #include "script_extension.hpp"
 #include "script_loading.hpp"
+#include "component/paris_vm_filter.hpp"
 
 #include <utils/hook.hpp>
 
@@ -77,6 +79,7 @@ namespace gsc
 		void vm_call_builtin_function_internal()
 		{
 			const std::uint16_t function_id = get_function_id();
+			paris_debugger::scope paris_function_scope(0x100 + function_id);
 			const auto custom_function_id = static_cast<std::uint16_t>(function_id); // cast for gsc-tool & our custom func map
 			const auto custom = functions.contains(custom_function_id);
 			if (custom)
@@ -117,6 +120,7 @@ namespace gsc
 		int meth_function_id = 0;
 		void vm_call_builtin_method_internal(game::scr_entref_t ent_ref)
 		{
+			paris_debugger::scope paris_method_scope(0x1100 + (static_cast<unsigned>(meth_function_id) - 0x8000));
 			const auto custom_function_id = static_cast<std::uint16_t>(meth_function_id); // cast for gsc-tool & our custom method map
 			const auto custom = methods.contains(custom_function_id);
 			if (custom)
@@ -187,6 +191,15 @@ namespace gsc
 		{
 			const auto replace = a.newLabel();
 			const auto end = a.newLabel();
+
+			// Almost no opcode sits at a replaced position: test one byte of the filter table first, with no register save and no call.
+			// r15 is rewritten by the instruction at `end`, and pop does not change the flags of the cmp.
+			a.push(rax);
+			a.mov(rax, reinterpret_cast<std::uint64_t>(paris_vm_filter::table));
+			a.movzx(r15d, si);
+			a.cmp(byte_ptr(rax, r15), 0);
+			a.pop(rax);
+			a.je(end);
 
 			a.pushad64();
 
@@ -328,6 +341,7 @@ namespace gsc
 				if (free_scripts && post_shutdown)
 				{
 					vm_execute_hooks.clear();
+					paris_vm_filter::clear();
 				}
 			});
 
@@ -395,6 +409,7 @@ namespace gsc
 				}
 
 				vm_execute_hooks[what.u.codePosValue] = with.u.codePosValue;
+				paris_vm_filter::mark(what.u.codePosValue);
 
 				return scripting::script_value{};
 			});

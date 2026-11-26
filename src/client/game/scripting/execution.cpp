@@ -1,4 +1,5 @@
 #include <std_include.hpp>
+#include "component/script_var_layout.hpp"
 #include "execution.hpp"
 #include "safe_execution.hpp"
 #include "stack_isolation.hpp"
@@ -208,9 +209,13 @@ namespace scripting
 
 	void set_object_variable(const unsigned int parent_id, const unsigned int id, const script_value& value)
 	{
-		const auto offset = 0xA000 * (parent_id & 3);
 		const auto variable_id = game::GetVariable(parent_id, id);
-		const auto variable = &game::scr_VarGlob->childVariableValue[variable_id + offset];
+		const auto variable = script_var_layout::child<game::ChildVariableValue>(parent_id, variable_id);
+		if (!variable)
+		{
+			return;
+		}
+
 		const auto& raw_value = value.get_raw();
 
 		game::AddRefToValue(raw_value.type, raw_value.u);
@@ -228,14 +233,18 @@ namespace scripting
 
 	script_value get_object_variable(const unsigned int parent_id, const unsigned int id)
 	{
-		const auto offset = 0xA000 * (parent_id & 3);
 		const auto variable_id = game::FindVariable(parent_id, id);
 		if (!variable_id)
 		{
 			return {};
 		}
 
-		const auto variable = &game::scr_VarGlob->childVariableValue[variable_id + offset];
+		const auto variable = script_var_layout::child<game::ChildVariableValue>(parent_id, variable_id);
+		if (!variable)
+		{
+			return {};
+		}
+
 		game::VariableValue value{};
 		value.type = static_cast<int>(variable->type);
 		value.u = variable->u.u;
